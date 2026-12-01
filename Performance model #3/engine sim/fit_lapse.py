@@ -3,6 +3,7 @@
 Run: python "engine sim/fit_lapse.py"
 Fits full-throttle Mach 1 net thrust / SLS net thrust over 0-50,000 geometric ft.
 """
+import argparse
 import math
 from pathlib import Path
 import statistics
@@ -11,12 +12,12 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent / "py-engine-sim" / "src"))
 
 from enginesim.atmosphere import isa
-from enginesim.presets import p1000_like
+from enginesim.presets import p1000_like, p650_like
 from enginesim.turbojet import FlightCondition, evaluate_turbojet
 
 
-def fit_lapse():
-    engine = p1000_like()
+def fit_lapse(engine=None):
+    engine = p1000_like() if engine is None else engine
     reference = evaluate_turbojet(engine, FlightCondition())
     rho_sl = isa(0).density_slug_ft3
     sigma, lapse = [], []
@@ -31,6 +32,12 @@ def fit_lapse():
 
 
 if __name__ == "__main__":
-    coefficient, exponent, error = fit_lapse()
+    parser = argparse.ArgumentParser(description=__doc__)
+    presets = {"p1000": p1000_like, "p650": p650_like}
+    parser.add_argument("--preset", choices=presets, default="p1000")
+    args = parser.parse_args()
+    engine = presets[args.preset]()
+    coefficient, exponent, error = fit_lapse(engine)
+    print(f"{engine.name}; constant inlet recovery {engine.inlet_pressure_recovery:.2f}; full throttle")
     print(f"K_ram = {coefficient:.7f}; LAPSE_EXP = {exponent:.7f}")
     print(f"Maximum relative fit error = {100 * error:.3f}% (Mach 1, 0-50 kft; cycle fit, not engine validation)")
