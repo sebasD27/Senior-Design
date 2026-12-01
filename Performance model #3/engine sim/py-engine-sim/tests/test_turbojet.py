@@ -1,4 +1,4 @@
-from enginesim.presets import p1000_like
+from enginesim.presets import p1000_like, p650_like
 from enginesim.turbojet import FlightCondition, evaluate_turbojet
 from enginesim.atmosphere import R_AIR
 from enginesim.units import BTU_PER_LBM_TO_J_PER_KG, FT_LBF_PER_SLUG_R_TO_J_PER_KG_K, R_TO_K
@@ -6,8 +6,9 @@ import pytest
 
 
 @pytest.mark.parametrize("altitude,mach,throttle", [(0, 0, 1), (20000, 1, 1), (30000, 1.5, 0.5), (0, 0, 0)])
-def test_mass_thrust_and_energy_balances(altitude, mach, throttle):
-    engine = p1000_like()
+@pytest.mark.parametrize("preset", [p1000_like, p650_like])
+def test_mass_thrust_and_energy_balances(altitude, mach, throttle, preset):
+    engine = preset()
     result = evaluate_turbojet(engine, FlightCondition(altitude, mach), throttle)
     assert result.nozzle.mass_flow_lbm_s == pytest.approx(result.airflow_lbm_s + result.fuel_flow_lbm_s, rel=1e-12)
     assert result.gross_thrust_lbf == pytest.approx(result.nozzle.gross_thrust_lbf)

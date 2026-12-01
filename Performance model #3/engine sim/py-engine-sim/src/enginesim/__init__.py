@@ -2,7 +2,7 @@
 
 from .atmosphere import Atmosphere, isa
 from .nozzle import NozzleResult, solve_nozzle
-from .presets import p1000_like
+from .presets import p1000_like, p650_like
 from .turbojet import FlightCondition, TurbojetConfig, TurbojetResult, evaluate_turbojet
 
 __all__ = [
@@ -15,5 +15,6 @@ __all__ = [
     "evaluate_turbojet",
     "isa",
     "p1000_like",
+    "p650_like",
     "solve_nozzle",
 ]

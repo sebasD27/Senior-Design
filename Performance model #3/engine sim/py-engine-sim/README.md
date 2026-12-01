@@ -36,6 +36,60 @@ The command prints JSON. Use `--pretty` for readable output.
 py-engine-sim --preset p1000 --altitude-ft 0 --mach 0 --pretty
 ```
 
+### P650-PRO-S-R preset
+
+```bash
+py-engine-sim --preset p650 --altitude-ft 0 --mach 0 --pretty
+py-engine-sim --preset p650 --altitude-ft 17000 --mach 1 --pretty
+```
+
+The Python API exposes `p650_like()` from `enginesim.presets` and `enginesim`.
+Its hardware references come from the
+[JetCat P650-PRO-S-R specifications](https://www.jetcat.de/en/productdetails/produkte/jetcat/produkte/Professionell/P650-PRO-S-R)
+(accessed 2026-12-01):
+
+| Reference | Published value |
+|---|---:|
+| Maximum thrust | 650 N |
+| Mass flow (treated as inlet airflow) | 1.29 kg/s |
+| Pressure ratio | 3.8 |
+| Full-load fuel consumption | 2009 ml/min |
+| SFC at maximum rpm | 0.139 kg/(N h) |
+| Engine mass | 6000 g |
+| Diameter / length | 181.2 / 429 mm |
+
+The screening calibration treats these as sea-level static full-throttle targets.
+With assumed inlet recovery 0.96, compressor/burner/turbine/mechanical efficiencies
+0.78/0.98/0.84/0.98, burner pressure ratio 0.95, nozzle efficiency 0.97, and a
+convergent nozzle, the effective turbine inlet temperature is **1898.04116 R**
+and effective throat area is **9.40378760 in²**. Neither is a measured engine
+property. The published exhaust temperature is not a turbine inlet temperature.
+
+Calibration procedure: vary full-throttle TIT; at each trial, scale throat area
+by target airflow / predicted airflow (flow and static thrust scale linearly
+with area in this model); then adjust TIT until static thrust reaches 650 N.
+The stored constants reproduce **650 N** and **1.29 kg/s** without thrust scaling
+or runtime fitting. Fuel flow is an independent comparison, not a fitted target.
+
+The model predicts **0.0268680 kg/s** fuel flow, approximately **2015 ml/min**
+using an assumed density of **0.80 kg/L**, about 0.3% above the volumetric
+reference. Its SFC is **0.148807 kg/(N h)** (about **1.4593 lbm/(lbf h)**),
+7.1% above the published SFC. The published SFC implies 0.0250972 kg/s at
+650 N, while the volumetric reference implies 0.0267867 kg/s at the assumed
+density. These references are not mutually consistent under that density;
+`design_fuel_flow_lbm_s` uses the volumetric reference and the stated density.
+
+Idle temperature and throttle interpolation remain uncalibrated screening
+assumptions; published idle performance is not reproduced by this calibration.
+There is no compressor map, ECU or generator-load model. Static calibration
+does not validate altitude/Mach predictions.
+
+The CLI default remains `p1000`. The lapse-map scripts still select
+`p1000_like()`, and the mission model still uses its existing shared lapse
+coefficients/grid and catalogue TSFC. Adding this preset does not update
+aircraft sizing or the weight-versus-altitude plot. Engine-specific maps and
+mission integration are a separate step.
+
 ## Python API
 
 ```python
