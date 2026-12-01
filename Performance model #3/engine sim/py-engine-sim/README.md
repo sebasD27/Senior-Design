@@ -84,11 +84,61 @@ assumptions; published idle performance is not reproduced by this calibration.
 There is no compressor map, ECU or generator-load model. Static calibration
 does not validate altitude/Mach predictions.
 
-The CLI default remains `p1000`. The lapse-map scripts still select
-`p1000_like()`, and the mission model still uses its existing shared lapse
-coefficients/grid and catalogue TSFC. Adding this preset does not update
-aircraft sizing or the weight-versus-altitude plot. Engine-specific maps and
-mission integration are a separate step.
+The CLI default remains `p1000`. The mission model still uses its existing
+shared lapse coefficients/grid and catalogue TSFC. Generating or fitting P650
+maps does not update aircraft sizing or the weight-versus-altitude plot;
+mission integration is a separate step.
+
+### P650 lapse equation over Mach and altitude
+
+Generate contours and fit the saved lapse map from `Performance model #3/`:
+
+```bash
+python "engine sim/lapse_contour.py" --preset p650
+python "engine sim/fit_lapse_surface.py" --preset p650
+```
+
+With `sigma = ISA_density(altitude_ft) / ISA_density(0)` and `M` the Mach number:
+
+```text
+L(M,h) = exp(A(M)) * sigma**(B(M) + C(M)*ln(sigma))
+A(M) = -0.6955887429*M + 1.1161146422*M² - 0.3557625232*M³
+B(M) =  0.8863048310 - 0.1889197281*M - 0.0596033099*M²
+C(M) = -0.0378260329 - 0.0824286428*M
+```
+
+An eight-term linear least-squares regression in log lapse fits all 6,161 saved
+grid points with equal weight and enforces `L(0,0)=1`. Maximum/RMS relative
+errors are **2.249% / 0.453%** on the saved grid and **2.050% / 0.434%** on
+6,000 interstitial altitude/Mach pairs checked against the saved cycle
+configuration. These are surrogate errors against the screening model, not
+accuracy against a real engine. At Mach 1, 17,000 ft: fit **0.736439**, cycle
+**0.736370**. Valid only within 0-50,000 geometric ft, Mach 0-1.5, full throttle,
+and the map's constant 0.96 inlet recovery.
+
+The script writes `engine sim/plots/p650/lapse_fit.json` (full-precision
+coefficients, domain, source hashes, configuration, and error summaries) and
+`lapse_fit_check.png` (error contours and altitude slices).
+`predict_lapse(fit, altitude_ft, mach)` in the fitting script evaluates that
+JSON and rejects extrapolation. Map and fit scripts require numpy and matplotlib.
+The older `fit_lapse.py --preset p650` retains the simpler Mach-1-only density fit.
+
+Next integration point: select this P650-specific fit through `engine_choice.py`
+and `mission_path.thrust_lapse()` for fixed-altitude dash/climb/acceleration
+calculations. Installed thrust remains `catalogue_static_thrust * L * eta_inst`;
+inlet loss is already represented in L. The free-altitude symbolic formulation
+in `mission_sim.py` separately builds lapse expressions and would also need a
+compatible implementation (this log-polynomial is not a drop-in GP monomial),
+or an outer loop over fixed altitudes. Do not replace the two scalar `K_ram`
+and `lapse_exp` settings with this multi-parameter model or apply it to other
+catalogue engines. The fit does not update TSFC or mission fuel modeling.
+No mission settings or sizing results are changed by fitting.
+
+Run engine, map and fit tests from model #3:
+
+```bash
+python -m pytest "engine sim/py-engine-sim/tests" "engine sim/tests"
+```
 
 ## Python API
 

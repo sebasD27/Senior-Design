@@ -1,0 +1,110 @@
+{
+  "preset": "p650",
+  "equation": "L = exp(a1*M + a2*M^2 + a3*M^3) * sigma^(b0 + b1*M + b2*M^2 + (c0 + c1*M)*ln(sigma))",
+  "terms": [
+    "M",
+    "M^2",
+    "M^3",
+    "ln(sigma)",
+    "M*ln(sigma)",
+    "M^2*ln(sigma)",
+    "ln(sigma)^2",
+    "M*ln(sigma)^2"
+  ],
+  "coefficient_names": [
+    "a1",
+    "a2",
+    "a3",
+    "b0",
+    "b1",
+    "b2",
+    "c0",
+    "c1"
+  ],
+  "coefficients": [
+    -0.6955887429210748,
+    1.1161146422099861,
+    -0.35576252316927925,
+    0.8863048309672218,
+    -0.1889197281172223,
+    -0.05960330988185802,
+    -0.03782603288333983,
+    -0.08242864283570962
+  ],
+  "sigma_definition": "ISA density at geometric altitude_ft / ISA sea-level density",
+  "domain": {
+    "altitude_ft": [
+      0.0,
+      50000.0
+    ],
+    "mach": [
+      0.0,
+      1.5
+    ]
+  },
+  "method": "Unweighted linear least squares in log lapse; exact L(0 ft, Mach 0)=1",
+  "normalization": {
+    "altitude_ft": 0.0,
+    "mach": 0.0,
+    "throttle": 1.0
+  },
+  "reference_thrust_lbf": 146.12581301470726,
+  "engine_config": {
+    "name": "P650-PRO-S-R-like (screening model)",
+    "compressor_pressure_ratio": 3.8,
+    "design_airflow_lbm_s": 2.843963182184921,
+    "design_static_thrust_lbf": 146.12581301481183,
+    "design_fuel_flow_lbm_s": 0.05905449129725587,
+    "engine_mass_lbm": 13.227735731092654,
+    "diameter_in": 7.133858267716536,
+    "length_in": 16.88976377952756,
+    "inlet_pressure_recovery": 0.96,
+    "compressor_efficiency": 0.78,
+    "burner_efficiency": 0.98,
+    "burner_pressure_ratio": 0.95,
+    "turbine_efficiency": 0.84,
+    "mechanical_efficiency": 0.98,
+    "turbine_inlet_temperature_r": 1898.0411608224,
+    "idle_turbine_inlet_temperature_r": 1530.0,
+    "nozzle_efficiency": 0.97,
+    "nozzle_throat_area_in2": 9.4037875984,
+    "nozzle_exit_area_ratio": 1.0,
+    "gamma_hot": 1.3,
+    "gas_constant_hot_ft_lbf_slug_r": 1716.59,
+    "fuel_heating_value_btu_lbm": 18475.0,
+    "reference_pressure_psf": 2116.2166,
+    "reference_temperature_r": 518.67,
+    "reference_airflow_lbm_s": 3.968,
+    "airflow_exponent": 0.85,
+    "compressor_face_mach": 0.2,
+    "max_throttle": 1.0,
+    "min_throttle": 0.2
+  },
+  "source_sha256": {
+    "lapse_grid.csv": "1d310cbdfe5c08c56be855c960357cc68a68a9176876599a789fd6686ed2bd25",
+    "metadata.json": "cd6626f59450a43cf5579587dfa5ca67128db709d969c4f18bad8cf5d20945bf"
+  },
+  "scope": "Screening cycle; constant preset inlet recovery; before separate mission installation factor.",
+  "limitations": "Static calibration only; no validated altitude/Mach or compressor/ECU map. Full-throttle TSFC is not a part-throttle fuel map.",
+  "training_grid_error": {
+    "max_abs_relative_error": 0.02249264922145988,
+    "rms_relative_error": 0.004527877705496597,
+    "worst_altitude_ft": 0.0,
+    "worst_mach": 1.5,
+    "worst_signed_relative_error": 0.02249264922145988
+  },
+  "midpoint_cycle_error": {
+    "max_abs_relative_error": 0.020496182805884833,
+    "rms_relative_error": 0.0043441910470821505,
+    "worst_altitude_ft": 36250.0,
+    "worst_mach": 1.4875,
+    "worst_signed_relative_error": -0.020496182805884833
+  },
+  "design_point": {
+    "altitude_ft": 17000.0,
+    "mach": 1.0,
+    "cycle_lapse": 0.7363698845940727,
+    "fitted_lapse": 0.736439433709414,
+    "relative_error": 9.444861447538422e-05
+  }
+}
